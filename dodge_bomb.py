@@ -70,7 +70,17 @@ def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
     bg_img = pg.image.load("fig/pg_bg.jpg")    
-    kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
+    # kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
+
+    kk_img_left = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
+    kk_imgs = {
+        "right": pg.transform.flip(kk_img_left, True, False),
+        "left": kk_img_left,
+        "up": pg.transform.rotate(kk_img_left, -90),
+        "down": pg.transform.rotate(kk_img_left, 90),
+    }
+    kk_img = kk_imgs["right"]
+
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
     # bb_img = pg.Surface((20,20))
@@ -133,6 +143,19 @@ def main():
             
 
         kk_rct.move_ip(sum_mv)
+
+        if sum_mv[0] > 0:
+            kk_img = kk_imgs["right"]
+        elif sum_mv[0] < 0:
+            kk_img = kk_imgs["left"]
+        elif sum_mv[1] < 0:
+            kk_img = kk_imgs["up"]
+        elif sum_mv[1] > 0:
+            kk_img = kk_imgs["down"]
+
+        kk_rct = kk_img.get_rect(center=kk_rct.center)
+
+
         if check_bound(kk_rct) != (True, True):
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
         screen.blit(kk_img, kk_rct)
