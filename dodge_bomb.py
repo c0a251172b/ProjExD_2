@@ -37,17 +37,33 @@ def gameover(screen: pg.Surface) -> None:
 
     font = pg.font.Font(None, 72)
     text = font.render("Game Over", True, (255,255,255))
-    text_rct = text.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 100))
+    text_rct = text.get_rect(center=(WIDTH // 2, HEIGHT // 2))
     over_surf.blit(text, text_rct)
 
+    normal_img = pg.transform.rotozoom(pg.image.load("fig/8.png"), 0, 0.9)
+    normal_rct = normal_img.get_rect(center=(WIDTH // 3, HEIGHT // 2))
+    over_surf.blit(normal_img, normal_rct)
+
     cry_img = pg.transform.rotozoom(pg.image.load("fig/8.png"), 0, 0.9)
-    cry_rct = cry_img.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 50))
+    cry_rct = cry_img.get_rect(center=(WIDTH * 2 // 3, HEIGHT // 2))
     over_surf.blit(cry_img, cry_rct)
 
     screen.blit(over_surf, (0,0))
     pg.display.update()
     time.sleep(5)
 
+
+def make_bomb_imgs() -> tuple[list[pg.Surface], list[int]]:
+    bb_imgs = []
+    for r in range(1,11):
+        img = pg.Surface((20 * r, 20 * r))
+        img.fill((0,0,0))
+        pg.draw.circle(img, (255,0,0), (10*r, 10*r), 10*r)
+        img.set_colorkey((0,0,0))
+        bb_imgs.append(img)
+
+    bb_accs = list(range(1,11))
+    return bb_imgs, bb_accs
 
 
 def main():
@@ -57,12 +73,22 @@ def main():
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
-    bb_img = pg.Surface((20,20))
-    pg.draw.circle(bb_img, (255,0,0), (10,10), 10)
-    bb_img.set_colorkey((0,0,0))
+    # bb_img = pg.Surface((20,20))
+    # pg.draw.circle(bb_img, (255,0,0), (10,10), 10)
+    # bb_img.set_colorkey((0,0,0))
+    # bb_rct = bb_img.get_rect()
+
+    bb_imgs, bb_accs = make_bomb_imgs()
+    bb_img = bb_imgs[0]
     bb_rct = bb_img.get_rect()
-    kk_rct.centerx = random.randint(0, WIDTH)
-    bb_rct.centery = random.randint(0, HEIGHT)
+
+    # kk_rct.centerx = random.randint(0, WIDTH)
+    # bb_rct.centery = random.randint(0, HEIGHT)
+
+    bb_x = random.randint(0, WIDTH)
+    bb_y = random.randint(0, HEIGHT)
+    bb_rct.center = bb_x, bb_y
+
     vx, vy = +5, +5
     clock = pg.time.Clock()
     tmr = 0
@@ -75,6 +101,14 @@ def main():
         #     print("ゲームオーバー")
         #     return
         
+        idx = min(tmr // 500, 9)
+        bb_img = bb_imgs[idx]
+        bb_rct.width = bb_img.get_rect().width
+        bb_rct.height = bb_img.get_rect().height
+        avx = vx * bb_accs[idx]
+        avy = vy * bb_accs[idx]
+
+
         if kk_rct.colliderect(bb_rct):
             gameover(screen)
             return
@@ -102,7 +136,10 @@ def main():
         if check_bound(kk_rct) != (True, True):
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
         screen.blit(kk_img, kk_rct)
-        bb_rct.move_ip(vx, vy)
+
+        # bb_rct.move_ip(vx, vy)
+        bb_rct.move_ip(avx, avy)
+
         yoko, tate = check_bound(bb_rct)
         if not yoko:
             vx *= -1
