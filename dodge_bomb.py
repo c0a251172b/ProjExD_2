@@ -3,6 +3,8 @@ import random
 import sys
 import pygame as pg
 
+import time
+
 
 WIDTH, HEIGHT = 1100, 650
 DELTA = {
@@ -28,6 +30,25 @@ def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
         tate = False
     return yoko, tate
 
+def gameover(screen: pg.Surface) -> None:
+    over_surf = pg.Surface((WIDTH, HEIGHT))
+    over_surf.fill((0,0,0))
+    over_surf.set_alpha(180)
+
+    font = pg.font.Font(None, 72)
+    text = font.render("Game Over", True, (255,255,255))
+    text_rct = text.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 100))
+    over_surf.blit(text, text_rct)
+
+    cry_img = pg.transform.rotozoom(pg.image.load("fig/8.png"), 0, 0.9)
+    cry_rct = cry_img.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 50))
+    over_surf.blit(cry_img, cry_rct)
+
+    screen.blit(over_surf, (0,0))
+    pg.display.update()
+    time.sleep(5)
+
+
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -50,11 +71,15 @@ def main():
             if event.type == pg.QUIT: 
                 return
 
+        # if kk_rct.colliderect(bb_rct):
+        #     print("ゲームオーバー")
+        #     return
+        
         if kk_rct.colliderect(bb_rct):
-            print("ゲームオーバー")
+            gameover(screen)
             return
         
-        screen.blit(bg_img, [0, 0]) 
+        screen.blit(bg_img, [0, 0])
 
         key_lst = pg.key.get_pressed()
         sum_mv = [0, 0]
