@@ -73,11 +73,17 @@ def main():
     # kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
 
     kk_img_left = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
+    kk_img_right = pg.transform.flip(kk_img_left, True, False)
+
     kk_imgs = {
-        "right": pg.transform.flip(kk_img_left, True, False),
+        "right": kk_img_right,
         "left": kk_img_left,
         "up": pg.transform.rotate(kk_img_left, -90),
         "down": pg.transform.rotate(kk_img_left, 90),
+        "up_right": pg.transform.rotate(kk_img_right, 45),
+        "down_right": pg.transform.rotate(kk_img_right, -45),
+        "up_left": pg.transform.rotate(kk_img_left, -45),
+        "down_left": pg.transform.rotate(kk_img_left, 45),
     }
     kk_img = kk_imgs["right"]
 
@@ -144,7 +150,15 @@ def main():
 
         kk_rct.move_ip(sum_mv)
 
-        if sum_mv[0] > 0:
+        if sum_mv[0] > 0 and sum_mv[1] < 0:
+            kk_img = kk_imgs["up_right"]
+        elif sum_mv[0] > 0 and sum_mv[1] > 0:
+            kk_img = kk_imgs["down_right"]
+        elif sum_mv[0] < 0 and sum_mv[1] < 0:
+            kk_img = kk_imgs["up_left"]
+        elif sum_mv[0] < 0 and sum_mv[1] > 0:
+            kk_img = kk_imgs["down_left"]
+        elif sum_mv[0] > 0:
             kk_img = kk_imgs["right"]
         elif sum_mv[0] < 0:
             kk_img = kk_imgs["left"]
